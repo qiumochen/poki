@@ -59,7 +59,8 @@ async function handle(req, res) {
     return;
   }
   if (!['/mcp', '/session/close', '/request/cancel'].includes(req.url)) { res.writeHead(404); res.end(); return; }
-  const session = req.headers['x-poki-mcp-session'];
+  // Local patch: plain MCP clients (Rakazo) send no x-poki-mcp-session; opt-in default via POKI_DEFAULT_SESSION.
+  const session = req.headers['x-poki-mcp-session'] ?? (process.env.POKI_DEFAULT_SESSION || undefined);
   if (typeof session !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(session)) { res.writeHead(400); res.end('Invalid session'); return; }
   if (!sessions.has(session)) sessions.set(session, new Devices(coordinator));
   const devices = sessions.get(session);

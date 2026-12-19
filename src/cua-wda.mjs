@@ -165,7 +165,8 @@ async function send(wda, request, size) {
     case 'button': {
       const name = String(request.button).toLowerCase();
       if (name === 'lock' || name === 'power') return wda.call('POST', '/wda/lock', {});
-      if (name === 'home') return wda.call('POST', '/wda/homescreen', {});
+      // Local patch: /wda/homescreen has no session route; /wda/unlock wakes a dark, passcode-less phone first.
+      if (name === 'home') { await wda.raw('POST', '/wda/unlock', {}); return wda.raw('POST', '/wda/homescreen', {}); }
       if (!buttons[name]) throw new WdaError(`button ${request.button} has no WebDriverAgent equivalent`, { delivered: 'not_sent' });
       return wda.call('POST', '/wda/pressButton', { name: buttons[name] });
     }
